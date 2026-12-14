@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deriveRecoveryKeys, generateRecoveryWords } from '../src/recovery';
+import { RECOVERY_WORDS, checkRecoveryWords, deriveRecoveryKeys, generateRecoveryWords } from '../src/recovery';
 import { InvalidRecoveryPhraseError } from '../src/errors';
 import WORDS from '../src/helpers/bip39-english.json';
 import bip39 from './vectors/bip39.json';
@@ -56,5 +56,39 @@ describe('deriveRecoveryKeys', () => {
         const importKey = vi.spyOn(crypto.subtle, 'importKey');
         await expect(deriveRecoveryKeys(phrase)).rejects.toThrow(InvalidRecoveryPhraseError);
         expect(importKey).not.toHaveBeenCalled();
+    });
+});
+describe('RECOVERY_WORDS', () => {
+    it('is the 2048-word list, frozen', () => {
+        expect(RECOVERY_WORDS).toEqual(WORDS);
+        expect(Object.isFrozen(RECOVERY_WORDS)).toBe(true);
+    });
+
+    it('has words that the first 4 letters tell apart', () => {
+        expect(new Set(RECOVERY_WORDS.map((w) => w.slice(0, 4))).size).toBe(2048);
+    });
+});
+
+describe('checkRecoveryWords', () => {
+    const good = vectors[0].phrase.split(' ');
+
+    it('accepts 12 right words, ignoring case and spaces', async () => {
+        expect(await checkRecoveryWords(good)).toEqual({ unknown: [], checksumOk: true });
+        expect(await checkRecoveryWords(good.map((w) => `  ${w.toUpperCase()} `))).toEqual({ unknown: [], checksumOk: true });
+    });
+
+    it('lists unknown words by position', async () => {
+        const typed = [...good];
+        typed[2] = 'notaword';
+        typed[9] = '';
+        expect(await checkRecoveryWords(typed)).toEqual({ unknown: [2, 9], checksumOk: false });
+    });
+
+    it('flags a bad checksum when every word is known', async () => {
+        expect(await checkRecoveryWords(Array(12).fill('abandon'))).toEqual({ unknown: [], checksumOk: false });
+    });
+
+    it('needs exactly 12 words', async () => {
+        expect(await checkRecoveryWords(good.slice(0, 11))).toEqual({ unknown: [], checksumOk: false });
     });
 });

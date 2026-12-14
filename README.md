@@ -44,7 +44,7 @@ The package is on GitHub Packages, which needs a token even for public packages.
 4. Install an exact version:
 
    ```bash
-   npm install @psi-project-007/tlpass-crypto@0.1.0 --save-exact
+   npm install @psi-project-007/tlpass-crypto@0.2.0 --save-exact
    ```
 
 Upgrades come through Dependabot pull requests.
