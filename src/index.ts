@@ -1,4 +1,4 @@
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export { deriveMasterKey, normalizedEmail, DEFAULT_KDF_SETTINGS, type KdfSettings } from './master-key.js';
 
@@ -8,7 +8,7 @@ export { createVaultKey, wrapVaultKey, unwrapVaultKey, rewrapVaultKey } from './
 
 export { encryptEntry, decryptEntry } from './entry.js';
 
-export { generateRecoveryWords, deriveRecoveryKeys, type RecoveryKeys } from './recovery.js';
+export { generateRecoveryWords, deriveRecoveryKeys, checkRecoveryWords, RECOVERY_WORDS, type RecoveryKeys, type RecoveryWordsCheck } from './recovery.js';
 
 export { isPwned, type PwnedResult, type PwnedStatus } from './pwned.js';
 
